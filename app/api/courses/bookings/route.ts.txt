@@ -1,0 +1,27 @@
+import { supabase } from '@/app/lib/supabase';
+import { NextResponse } from 'next/server';
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    
+    const { data, error } = await supabase
+      .from('bookings')
+      .insert([
+        {
+          course_id: body.course_id,
+          user_email: body.user_email,
+          user_name: body.user_name,
+          status: 'pending',
+          payment_status: 'unpaid',
+        },
+      ])
+      .select();
+
+    if (error) throw error;
+
+    return NextResponse.json(data);
+  } catch (error) {
+    return NextResponse.json({ error: error }, { status: 500 });
+  }
+}
